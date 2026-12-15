@@ -629,6 +629,139 @@ body.lightmode .navbar-brand-logo.active {
     height: auto;
 }
 
+/* FŐOLDAL INFÓKÖZPONT (INFOTERJESZTÉS) */
+.info-hub-header {
+    padding: 5.25rem 0 2.75rem;
+    background-color: var(--bg-section);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.info-hub-top {
+    max-width: 780px;
+}
+
+.info-hub-pill {
+    display: inline-block;
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-hover);
+    background-color: var(--bg-card);
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.info-hub-title {
+    font-size: clamp(2rem, 5vw, 3.35rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    line-height: 1.1;
+}
+
+.info-hub-lead {
+    max-width: 640px;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.info-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.1rem 1rem;
+    border-radius: 16px;
+    text-decoration: none;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.info-stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 10px 26px var(--shadow-color), 0 0 16px var(--glow-color);
+}
+
+.info-stat-value {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.info-stat-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.info-concert-card,
+.info-empty-card {
+    border-radius: 20px;
+}
+
+.info-concert-card {
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.info-concert-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 30px var(--shadow-color), 0 0 20px var(--glow-color);
+}
+
+.info-meta-list {
+    list-style: none;
+    padding-left: 0;
+    margin-bottom: 0;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+.info-meta-list li {
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.info-meta-list li:last-child {
+    border-bottom: none;
+}
+
+.info-meta-list span {
+    color: var(--accent);
+    font-weight: 700;
+    margin-right: 0.35rem;
+}
+
+.news-top-card .card-image-box {
+    overflow: hidden;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.news-top-card .news-card-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 767.98px) {
+    .info-hub-header {
+        padding: 4.5rem 0 2rem;
+    }
+
+    .info-hub-quick-nav .btn {
+        width: auto;
+        margin-top: 0 !important;
+    }
+}
+
 /* FŐOLDAL TETEJÉN LÉVŐ HÍREK SZEKCIÓ */
 .home-news-section {
     position: relative;

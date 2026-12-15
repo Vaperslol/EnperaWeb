@@ -4,7 +4,7 @@ require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/db.php';
 
 $pageTitle = $pageTitle ?? 'N/A';
-$pageDescription = $pageDescription ?? 'N/A hivatalos weboldala: pesterzsébeti metal zenekar.';
+$pageDescription = $pageDescription ?? 'N/A hivatalos információs oldala: hírek, koncertek, megjelenések és aktuális tudnivalók.';
 $activeNav = $activeNav ?? '';
 $pathPrefix = $pathPrefix ?? '';
 $extraCss = $extraCss ?? [];

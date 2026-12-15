@@ -1,6 +1,6 @@
 <?php
 $pathPrefix = $pathPrefix ?? '';
-$footerSubtitle = $footerSubtitle ?? 'N/A hivatalos weboldala';
+$footerSubtitle = $footerSubtitle ?? 'N/A hivatalos információs oldal';
 ?>
     <footer class="footer-custom text-center py-4">
         <div class="container">

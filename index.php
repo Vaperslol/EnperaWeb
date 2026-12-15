@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Főoldal - N/A';
-$pageDescription = 'N/A hivatalos weboldala: pesterzsébeti metal zenekar, amely 2025-ös első fellépésből, 2026-os tagkeresésből és saját dalokból építi a hangzását.';
+$pageDescription = 'N/A hivatalos információs oldala: legfrissebb hírek, bejelentések, közelgő koncertek, megjelenések és elérhetőségek egy helyen.';
 $activeNav = 'home';
 $pathPrefix = '';
 $extraCss = [];
@@ -8,19 +8,82 @@ $extraCss = [];
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/includes/db.php';
 
-$latestNews = db_get_latest_news(3);
+$allNews = db_get_all_news();
+$latestNews = array_slice($allNews, 0, 6);
+
+$upcomingConcerts = db_get_upcoming_concerts();
+$featuredUpcomingConcerts = array_slice($upcomingConcerts, 0, 3);
+$pastConcerts = db_get_past_concerts();
+
+$allReleases = db_get_all_discography();
+$latestReleases = array_slice($allReleases, 0, 3);
+
+$allGallery = db_get_all_gallery();
+$allTimeline = db_get_all_timeline();
 ?>
 
 <main class="main-bg">
-    <!-- LEGFRISSEBB HÍREK (FŐOLDAL TETEJÉN SZÉPEN ELRENDEZVE) -->
-    <section class="home-news-section py-5">
-        <div class="container py-4">
+    <!-- KOMPAKT INFÓKÖZPONT FEJLÉC -->
+    <section class="info-hub-header">
+        <div class="container">
+            <div class="info-hub-top text-center mx-auto">
+                <span class="info-hub-pill">Hivatalos információs felület</span>
+                <h1 class="info-hub-title mt-3 mb-3">
+                    N/A &mdash; Hírek &amp; Információk
+                </h1>
+                <p class="info-hub-lead text-muted-custom mx-auto mb-4">
+                    Aktuális bejelentések, koncertidőpontok, megjelenések és hivatalos elérhetőségek egy helyen.
+                </p>
+
+                <div class="info-hub-quick-nav d-flex flex-wrap justify-content-center gap-2 mb-4">
+                    <a class="btn btn-custom btn-sm px-3 py-2" href="#hirek">Hírek</a>
+                    <a class="btn btn-outline-custom btn-sm px-3 py-2" href="#koncertek">Koncertek</a>
+                    <a class="btn btn-outline-custom btn-sm px-3 py-2" href="#megjelenesek">Megjelenések</a>
+                    <a class="btn btn-outline-custom btn-sm px-3 py-2" href="galeria.php">Galéria</a>
+                    <a class="btn btn-outline-custom btn-sm px-3 py-2" href="webshop.php">Webshop</a>
+                    <a class="btn btn-outline-custom btn-sm px-3 py-2" href="kapcsolat.php">Kapcsolat</a>
+                </div>
+            </div>
+
+            <!-- ÉLŐ INFORMÁCIÓS ÁTTEKINTŐ SÁV -->
+            <div class="row g-3 info-hub-stats">
+                <div class="col-6 col-lg-3">
+                    <a href="#hirek" class="info-stat-card card-custom">
+                        <span class="info-stat-value text-accent"><?= count($allNews) ?></span>
+                        <span class="info-stat-label">Közzétett hír</span>
+                    </a>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <a href="#koncertek" class="info-stat-card card-custom">
+                        <span class="info-stat-value text-accent"><?= count($upcomingConcerts) ?></span>
+                        <span class="info-stat-label">Közelgő koncert</span>
+                    </a>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <a href="#megjelenesek" class="info-stat-card card-custom">
+                        <span class="info-stat-value text-accent"><?= count($allReleases) ?></span>
+                        <span class="info-stat-label">Kiadvány</span>
+                    </a>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <a href="galeria.php" class="info-stat-card card-custom">
+                        <span class="info-stat-value text-accent"><?= count($allGallery) ?></span>
+                        <span class="info-stat-label">Galéria album</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LEGFRISSEBB HÍREK & BEJELENTÉSEK -->
+    <section class="home-news-section py-5" id="hirek">
+        <div class="container py-3">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3 border-bottom pb-4" style="border-color: var(--border-color) !important;">
                 <div>
-                    <p class="text-accent fw-bold text-uppercase mb-1" style="letter-spacing: 2px; font-size: 0.9rem;">
-                        Zenekari frissítések & bejelentések
+                    <p class="text-accent fw-bold text-uppercase mb-1" style="letter-spacing: 2px; font-size: 0.85rem;">
+                        Aktuális bejelentések &amp; frissítések
                     </p>
-                    <h2 class="section-title text-accent mb-0" style="font-size: clamp(2rem, 5vw, 3rem);">
+                    <h2 class="section-title text-accent mb-0" style="font-size: clamp(1.8rem, 4vw, 2.6rem);">
                         Legfrissebb hírek
                     </h2>
                 </div>
@@ -36,14 +99,16 @@ $latestNews = db_get_latest_news(3);
 
             <div class="row g-4" id="homeNewsContainer">
                 <?php if (empty($latestNews)): ?>
-                    <div class="col-12 text-center py-4">
-                        <p class="text-muted-custom mb-0">Még nincs feltöltött hír.</p>
+                    <div class="col-12">
+                        <div class="card card-custom info-empty-card text-center p-4">
+                            <p class="text-muted-custom mb-0">Jelenleg nincs közzétett hír vagy bejelentés.</p>
+                        </div>
                     </div>
                 <?php else: ?>
                     <?php foreach ($latestNews as $item): ?>
                         <div class="col-lg-4 col-md-6">
                             <article class="card card-custom h-100 news-top-card">
-                                <?php 
+                                <?php
                                     $img = trim($item['image'] ?? '');
                                     $hasRealImage = (!empty($img) && stripos($img, 'news-default.svg') === false);
                                 ?>
@@ -53,7 +118,7 @@ $latestNews = db_get_latest_news(3);
                                     </div>
                                 <?php endif; ?>
                                 <div class="card-body d-flex flex-column p-4">
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
                                         <span class="badge bg-secondary"><?= e($item['type']) ?></span>
                                         <small class="news-date text-muted-custom">
                                             <svg class="line-icon me-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; display: inline-block; vertical-align: -1px;">
@@ -78,265 +143,242 @@ $latestNews = db_get_latest_news(3);
         </div>
     </section>
 
-    <!-- HERO -->
-    <section class="hero">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-9">
-                    <p class="text-accent fw-bold text-uppercase mb-2">
-                        A próbateremtől az első saját dalokig
+    <!-- KÖZELGŐ KONCERTEK & FELLÉPÉSINFÓK -->
+    <section class="py-5 section-bg" id="koncertek">
+        <div class="container py-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3 border-bottom pb-4" style="border-color: var(--border-color) !important;">
+                <div>
+                    <p class="text-accent fw-bold text-uppercase mb-1" style="letter-spacing: 2px; font-size: 0.85rem;">
+                        Időpontok, helyszínek &amp; belépés
                     </p>
-
-                    <h1 class="hero-title">
-                        N/A
-                    </h1>
-
-                    <p class="hero-subtitle lead mt-3">
-                        Az N/A egy pesterzsébeti metal banda, amely egy basszusgitáros ötletből,
-                        baráti próbákból és tagkeresésből nőtte ki magát. 2026 áprilisában álltunk össze
-                        teljes zenekarként, azóta pedig saját dalokon, koncerteken és egyre erősebb közös hangzáson dolgozunk.
-                    </p>
-
-                    <div class="mt-4">
-                        <a class="btn btn-custom btn-lg me-2" href="koncertek.php">
-                            Koncertek
-                        </a>
-
-                        <a class="btn btn-custom btn-lg" href="#tortenet">
-                            A történetünk
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- TÖRTÉNET -->
-    <section class="py-5 section-bg" id="tortenet">
-        <div class="container py-4">
-            <div class="text-center mb-5">
-                <p class="text-accent fw-bold text-uppercase mb-2">
-                    Rövid történet
-                </p>
-
-                <h2 class="section-title text-accent">
-                    Honnan indultunk?
-                </h2>
-
-                <p class="text-muted-custom mx-auto" style="max-width: 850px;">
-                    Nem egyik napról a másikra lett zenekar: először csak gyakorlások, ötletek és egy kisebb
-                    iskolai fellépés volt, aztán 2026 tavaszára összeállt a teljes N/A.
-                </p>
-            </div>
-
-            <div class="row g-4">
-                <div class="col-lg-4">
-                    <article class="card card-custom h-100">
-                        <div class="card-body">
-                            <p class="news-date mb-2">
-                                2025
-                            </p>
-
-                            <h3 class="card-title text-accent">
-                                Az első lépés
-                            </h3>
-
-                            <p class="card-text text-muted-custom">
-                                A történet Peti basszusgitározásával és Olivérrel közös gyakorlásokkal indult.
-                                Az első komolyabb próbatétel egy osztálykarácsonyi fellépés volt, ahol két Tankcsapda-számot
-                                játszottak el: az Egyszerű dal és az Örökké tart című számokat.
-                            </p>
-                        </div>
-                    </article>
-                </div>
-
-                <div class="col-lg-4">
-                    <article class="card card-custom h-100">
-                        <div class="card-body">
-                            <p class="news-date mb-2">
-                                2026 eleje
-                            </p>
-
-                            <h3 class="card-title text-accent">
-                                Tagkeresés és első célok
-                            </h3>
-
-                            <p class="card-text text-muted-custom">
-                                Januárban elindult a tagkeresés gondolata, februárban pedig már plakátokkal keresték
-                                az új tagokat. Ekkor jött az első nagyobb felkérés is: a szeptemberi UMSZKI 100 rendezvény,
-                                ami új célt adott a próbáknak és a zenekar építésének.
-                            </p>
-                        </div>
-                    </article>
-                </div>
-
-                <div class="col-lg-4">
-                    <article class="card card-custom h-100">
-                        <div class="card-body">
-                            <p class="news-date mb-2">
-                                2026. április 25.
-                            </p>
-
-                            <h3 class="card-title text-accent">
-                                Megalakult a banda
-                            </h3>
-
-                            <p class="card-text text-muted-custom">
-                                Áprilisban Instagramon keresztül jött az üzenet Opovszki Bencétől, majd a találkozón
-                                összeállt a teljes brigád: dob, szólógitár, ének, ritmusgitár és basszus. A közös próba után
-                                megszületett a döntés: hivatalosan is elindult az N/A.
-                            </p>
-                        </div>
-                    </article>
-                </div>
-            </div>
-
-            <div class="row g-4 mt-1">
-                <div class="col-lg-6">
-                    <article class="card card-custom h-100">
-                        <div class="card-body">
-                            <h3 class="card-title text-accent">
-                                Saját dalok
-                            </h3>
-
-                            <p class="card-text text-muted-custom">
-                                A korai próbák és feldolgozások után egyre fontosabb lett, hogy a banda ne csak
-                                mások számait játssza, hanem saját hangzást építsen. Májusban elindult az első közös szám,
-                                a Gyújtsuk Fel írása is, ami már a teljes zenekar közös irányát kezdte megmutatni.
-                            </p>
-                        </div>
-                    </article>
-                </div>
-
-                <div class="col-lg-6">
-                    <article class="card card-custom h-100">
-                        <div class="card-body">
-                            <h3 class="card-title text-accent">
-                                Próbaterem és hangzás
-                            </h3>
-
-                            <p class="card-text text-muted-custom">
-                                Júniusban a zenekar megtalálta a saját főhadiszállását Pesten: egy olyan helyet,
-                                ahol hangosan, szabadabban és rendszeresebben tud próbálni. Ez lett az alapja annak,
-                                hogy az N/A komolyabban építse saját dalait, koncertprogramját és közös hangzását.
-                            </p>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- OLDALAK -->
-    <section class="py-5">
-        <div class="container py-4">
-            <div class="text-center mb-5">
-                <h2 class="section-title">
-                    Fedezd fel az oldalakat
-                </h2>
-
-                <p class="text-muted-custom">
-                    Nézd meg, kikből áll a zenekar, hol játszunk legközelebb, milyen képek kerültek fel, és milyen friss hírek történtek a banda körül.
-                </p>
-            </div>
-
-            <div class="row g-4">
-                <div class="col-md-4">
-                    <div class="card card-custom page-link-card h-100">
-                        <div class="card-body">
-                            <h4 class="card-title text-accent">
-                                Diszkográfia
-                            </h4>
-
-                            <p class="card-text text-muted-custom">
-                                Nyisd meg és böngészd át a kiadott nagylemezeinket, kislemezeinket (EP) és single megjelenéseinket teljes dallistával.
-                            </p>
-
-                            <a class="btn btn-custom" href="bandatagok.php">
-                                Megnézem
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="card card-custom page-link-card h-100">
-                        <div class="card-body">
-                            <h4 class="card-title text-accent">
-                                Koncertek
-                            </h4>
-
-                            <p class="card-text text-muted-custom">
-                                Itt találod a bejelentett fellépéseket, helyszíneket, időpontokat és a fontos koncertinfókat.
-                            </p>
-
-                            <a class="btn btn-custom" href="koncertek.php">
-                                Koncertek
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-4">
-                    <div class="card card-custom page-link-card h-100">
-                        <div class="card-body">
-                            <h4 class="card-title text-accent">
-                                Galéria
-                            </h4>
-
-                            <p class="card-text text-muted-custom">
-                                Képek próbákról, koncertekről és a banda fontosabb pillanatairól.
-                            </p>
-
-                            <a class="btn btn-custom" href="galeria.php">
-                                Galéria
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- HANGULATI SZEKCIÓ -->
-    <section class="py-5">
-        <div class="container py-5 text-center">
-            <h2 class="section-title">
-                Hangos. Nyers. Saját.
-            </h2>
-
-            <p class="lead text-muted-custom mt-3 mx-auto" style="max-width: 800px;">
-                A zenénk alapja a súlyos riff, a feszes ritmus és az, hogy minden próbán egy kicsit közelebb kerüljünk
-                a saját hangzásunkhoz. A cél nem csak az, hogy hangosak legyünk, hanem hogy minden dalban benne legyen
-                az a nyers energia, amiből a banda elindult.
-            </p>
-
-            <div class="mt-4">
-                <a class="btn btn-custom btn-lg" href="kapcsolat.php">
-                    Kapcsolat
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- KAPCSOLAT RÖVIDEN -->
-    <section class="py-5 section-bg">
-        <div class="container py-4">
-            <div class="row align-items-center g-4">
-                <div class="col-md-8">
-                    <h2 class="section-title text-accent">
-                        Fellépés vagy megkeresés?
+                    <h2 class="section-title text-accent mb-0" style="font-size: clamp(1.8rem, 4vw, 2.6rem);">
+                        Közelgő koncertek
                     </h2>
+                </div>
+                <div>
+                    <a class="btn btn-custom d-inline-flex align-items-center gap-2" href="koncertek.php">
+                        <span>Összes koncert</span>
+                        <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
 
-                    <p class="text-muted-custom mb-0">
-                        Koncert, közös fellépés, iskolai vagy klubos megkeresés miatt a kapcsolat oldalon tudsz írni nekünk.
+            <?php if (empty($featuredUpcomingConcerts)): ?>
+                <div class="card card-custom info-empty-card p-4 p-md-5">
+                    <div class="row align-items-center g-4">
+                        <div class="col-md-8">
+                            <h3 class="h5 text-accent fw-bold mb-2">
+                                Jelenleg nincs bejelentett közelgő koncertdátum
+                            </h3>
+                            <p class="text-muted-custom mb-0">
+                                Amint új időpont, helyszín vagy jegyinformáció kerül kiírásra, azonnal közzétesszük itt és a Koncertek oldalon.
+                                <?php if (!empty($pastConcerts)): ?>
+                                    A korábbi események (<?= count($pastConcerts) ?> lezajlott koncert) visszakereshetők az archívumban.
+                                <?php endif; ?>
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <a class="btn btn-custom" href="koncertek.php">
+                                Koncertinfók megnyitása
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            <?php else: ?>
+                <div class="row g-4">
+                    <?php foreach ($featuredUpcomingConcerts as $concert): ?>
+                        <div class="col-lg-4 col-md-6">
+                            <article class="card card-custom h-100 info-concert-card">
+                                <div class="card-body d-flex flex-column p-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                                        <span class="badge bg-secondary">
+                                            <?= e(get_status_text($concert['status'] ?? 'open')) ?>
+                                        </span>
+                                        <small class="news-date">
+                                            <?= format_hungarian_date($concert['date']) ?>
+                                            <?php if (!empty($concert['time'])): ?>
+                                                &bull; <?= e($concert['time']) ?>
+                                            <?php endif; ?>
+                                        </small>
+                                    </div>
+
+                                    <h3 class="card-title text-accent h5 fw-bold mb-3">
+                                        <?= e($concert['title']) ?>
+                                    </h3>
+
+                                    <ul class="info-meta-list flex-grow-1 mb-4">
+                                        <li>
+                                            <span>Helyszín:</span>
+                                            <?= e($concert['place'] ?: 'Nincs megadva') ?>
+                                        </li>
+                                        <?php if (!empty($concert['address'])): ?>
+                                            <li>
+                                                <span>Cím:</span>
+                                                <?= e($concert['address']) ?>
+                                            </li>
+                                        <?php endif; ?>
+                                        <?php if (!empty($concert['entry'])): ?>
+                                            <li>
+                                                <span>Belépés:</span>
+                                                <?= e($concert['entry']) ?>
+                                            </li>
+                                        <?php endif; ?>
+                                        <li>
+                                            <span>Jegy:</span>
+                                            <?= e(get_ticket_text($concert['ticketOption'] ?? 'no-ticket')) ?>
+                                        </li>
+                                    </ul>
+
+                                    <div class="d-flex flex-wrap gap-2 mt-auto">
+                                        <a class="btn btn-custom btn-sm flex-grow-1" href="koncertek.php">
+                                            Részletek &amp; térkép
+                                        </a>
+                                        <?php if (!empty($concert['ticketLink'])): ?>
+                                            <a class="btn btn-outline-custom btn-sm" href="<?= e($concert['ticketLink']) ?>" target="_blank" rel="noopener noreferrer">
+                                                Jegyvásárlás
+                                            </a>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+
+    <!-- LEGFRISSEBB MEGJELENÉSEK (DISZKOGRÁFIA INFÓ) -->
+    <section class="py-5" id="megjelenesek">
+        <div class="container py-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3 border-bottom pb-4" style="border-color: var(--border-color) !important;">
+                <div>
+                    <p class="text-accent fw-bold text-uppercase mb-1" style="letter-spacing: 2px; font-size: 0.85rem;">
+                        Kiadványok, dallisták &amp; linkek
                     </p>
+                    <h2 class="section-title text-accent mb-0" style="font-size: clamp(1.8rem, 4vw, 2.6rem);">
+                        Legfrissebb megjelenések
+                    </h2>
+                </div>
+                <div>
+                    <a class="btn btn-custom d-inline-flex align-items-center gap-2" href="bandatagok.php">
+                        <span>Teljes diszkográfia</span>
+                        <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <?php if (empty($latestReleases)): ?>
+                <div class="card card-custom info-empty-card text-center p-4">
+                    <p class="text-muted-custom mb-0">Jelenleg nincs közzétett kiadvány a diszkográfiában.</p>
+                </div>
+            <?php else: ?>
+                <div class="row g-4">
+                    <?php foreach ($latestReleases as $release):
+                        $tracks = $release['tracks'] ?? [];
+                        $trackCount = count($tracks);
+                        $catLabel = get_discography_category_label($release['category'] ?? 'lemez');
+                        $detailUrl = 'bandatagok.php?kiadvany=' . (int)$release['id'];
+                        $cover = trim($release['cover_image'] ?? '');
+                    ?>
+                        <div class="col-lg-4 col-md-6">
+                            <article class="card card-custom h-100 news-top-card">
+                                <?php if (!empty($cover)): ?>
+                                    <div class="card-image-box">
+                                        <img src="<?= e(normalize_image_url($cover)) ?>" alt="<?= e($release['title']) ?> borító" class="card-img-top news-card-image" loading="lazy" decoding="async" />
+                                    </div>
+                                <?php endif; ?>
+                                <div class="card-body d-flex flex-column p-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
+                                        <span class="badge bg-secondary"><?= e($catLabel) ?></span>
+                                        <small class="news-date">
+                                            <?= format_hungarian_date($release['release_date']) ?> &bull; <?= $trackCount ?> dal
+                                        </small>
+                                    </div>
+
+                                    <h3 class="card-title text-accent h5 fw-bold mb-2">
+                                        <?= e($release['title']) ?>
+                                    </h3>
+
+                                    <p class="card-text text-muted-custom flex-grow-1 mb-4" style="line-height: 1.6;">
+                                        <?= nl2br(e($release['description'] ?: 'Nyisd meg a kiadványt a dallista és további adatok megtekintéséhez.')) ?>
+                                    </p>
+
+                                    <a class="btn btn-custom w-100 mt-auto" href="<?= e($detailUrl) ?>">
+                                        Dallista &amp; részletek
+                                    </a>
+                                </div>
+                            </article>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+
+    <!-- TOVÁBBI INFORMÁCIÓS OLDALAK & HIVATALOS ELÉRHETŐSÉGEK -->
+    <section class="py-5 section-bg" id="csatornak">
+        <div class="container py-3">
+            <div class="mb-4 border-bottom pb-4" style="border-color: var(--border-color) !important;">
+                <p class="text-accent fw-bold text-uppercase mb-1" style="letter-spacing: 2px; font-size: 0.85rem;">
+                    Gyors elérés
+                </p>
+                <h2 class="section-title text-accent mb-0" style="font-size: clamp(1.8rem, 4vw, 2.6rem);">
+                    További oldalak &amp; elérhetőségek
+                </h2>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6">
+                    <div class="card card-custom page-link-card h-100">
+                        <div class="card-body d-flex flex-column p-4">
+                            <h3 class="card-title text-accent h5 fw-bold">Galéria</h3>
+                            <p class="card-text text-muted-custom flex-grow-1">
+                                Feltöltött fotóalbumok és vizuális anyagok (<?= count($allGallery) ?> album).
+                            </p>
+                            <a class="btn btn-custom mt-2" href="galeria.php">Megnyitás</a>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="col-md-4 text-md-end">
-                    <a class="btn btn-custom btn-lg" href="kapcsolat.php">
-                        Írj nekünk
-                    </a>
+                <div class="col-lg-3 col-md-6">
+                    <div class="card card-custom page-link-card h-100">
+                        <div class="card-body d-flex flex-column p-4">
+                            <h3 class="card-title text-accent h5 fw-bold">Webshop</h3>
+                            <p class="card-text text-muted-custom flex-grow-1">
+                                Hivatalos merch, kiadványok, szállítási és rendelési információk.
+                            </p>
+                            <a class="btn btn-custom mt-2" href="webshop.php">Webshop</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="card card-custom page-link-card h-100">
+                        <div class="card-body d-flex flex-column p-4">
+                            <h3 class="card-title text-accent h5 fw-bold">Timeline</h3>
+                            <p class="card-text text-muted-custom flex-grow-1">
+                                Rögzített események és dátumok időrendi listája (<?= count($allTimeline) ?> bejegyzés).
+                            </p>
+                            <a class="btn btn-custom mt-2" href="timeline.php">Megnyitás</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6">
+                    <div class="card card-custom page-link-card h-100">
+                        <div class="card-body d-flex flex-column p-4">
+                            <h3 class="card-title text-accent h5 fw-bold">Kapcsolat</h3>
+                            <p class="card-text text-muted-custom flex-grow-1">
+                                Hivatalos e-mail (naband2026@gmail.com), közösségi linkek és közvetlen üzenetküldés.
+                            </p>
+                            <a class="btn btn-custom mt-2" href="kapcsolat.php">Elérhetőségek</a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
